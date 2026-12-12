@@ -1,4 +1,3 @@
-
 import app from "./app.js";
 
 const start = async (): Promise<void> => {
