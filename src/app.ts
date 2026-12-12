@@ -1,13 +1,13 @@
-import Fastify from "fastify";
+import Fastify from 'fastify';
 
 const app = Fastify({
   logger: true,
 });
 
-app.get("/health", async () => {
+app.get('/health', async () => {
   return {
-    status: "ok",
-    message: "HireLoop Backend is running!",
+    status: 'ok',
+    message: 'HireLoop Backend is running!',
     timestamp: new Date().toISOString(),
   };
 });
