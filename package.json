@@ -2,7 +2,7 @@
   "name": "hireloop-backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "dist/server.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch src/server.ts",
@@ -22,7 +22,7 @@
     "url": "https://github.com/arponganapati7-byte/hireloop-backend/issues"
   },
   "homepage": "https://github.com/arponganapati7-byte/hireloop-backend#readme",
-  "private": "true",
+  "private": true,
   "dependencies": {
     "fastify": "^5.12.9",
     "zod": "^4.6.7"
