@@ -8,4 +8,11 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/SeekerProfile.js'
+export type * from './models/Company.js'
+export type * from './models/EmployerProfile.js'
+export type * from './models/Job.js'
+export type * from './models/Application.js'
+export type * from './models/SavedJob.js'
+export type * from './models/AuditLog.js'
 export type * from './commonInputTypes.js'
