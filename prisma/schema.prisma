@@ -85,14 +85,15 @@ model Company {
 model EmployerProfile {
   id        String   @id @default(cuid())
   userId    String   @unique @db.Text
-  companyId String?
+  companyId String
   jobTitle  String?  @db.VarChar(120)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
   jobs    Job[]
 
+  @@unique([id, companyId])
   @@index([companyId])
   @@map("employer_profiles")
 }
