@@ -189,7 +189,6 @@ model Application {
     onDelete: Restrict
   )
 
-  // A seeker can apply to a particular job only once.
   @@unique([jobId, seekerProfileId])
   @@index([seekerProfileId, appliedAt])
   @@index([jobId, status])
