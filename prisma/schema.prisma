@@ -216,7 +216,7 @@ model SavedJob {
   job Job @relation(
     fields: [jobId],
     references: [id],
-    onDelete: Restrict
+    onDelete: Cascade
   )
 
   // Prevents duplicate saved jobs.
