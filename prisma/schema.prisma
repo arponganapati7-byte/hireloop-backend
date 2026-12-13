@@ -1,3 +1,4 @@
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -6,6 +7,10 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// ==========================================
+// ENUMS
+// ==========================================
 
 enum EmploymentType {
   FULL_TIME
@@ -38,6 +43,10 @@ enum ApplicationStatus {
   WITHDRAWN
 }
 
+// ==========================================
+// JOB SEEKER
+// ==========================================
+
 model SeekerProfile {
   id         String   @id @default(cuid())
   userId     String   @unique @db.Text
@@ -61,6 +70,10 @@ model SeekerProfile {
   @@map("seeker_profiles")
 }
 
+// ==========================================
+// COMPANY
+// ==========================================
+
 model Company {
   id              String   @id @default(cuid())
   createdByUserId String   @db.Text
@@ -82,6 +95,10 @@ model Company {
   @@map("companies")
 }
 
+// ==========================================
+// EMPLOYER PROFILE
+// ==========================================
+
 model EmployerProfile {
   id        String   @id @default(cuid())
   userId    String   @unique @db.Text
@@ -93,10 +110,15 @@ model EmployerProfile {
   company Company @relation(fields: [companyId], references: [id], onDelete: Restrict)
   jobs    Job[]
 
+  // Required as the referenced key for Job's composite foreign key.
   @@unique([id, companyId])
   @@index([companyId])
   @@map("employer_profiles")
 }
+
+// ==========================================
+// JOB
+// ==========================================
 
 model Job {
   id                String         @id @default(cuid())
@@ -117,8 +139,19 @@ model Job {
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 
-  employer     EmployerProfile @relation(fields: [employerProfileId], references: [id], onDelete: Restrict)
-  company      Company         @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  // Enforces that this employer belongs to this same company.
+  employer EmployerProfile @relation(
+    fields: [employerProfileId, companyId],
+    references: [id, companyId],
+    onDelete: Restrict
+  )
+
+  company Company @relation(
+    fields: [companyId],
+    references: [id],
+    onDelete: Restrict
+  )
+
   applications Application[]
   savedBy      SavedJob[]
 
@@ -131,6 +164,10 @@ model Job {
   @@map("jobs")
 }
 
+// ==========================================
+// APPLICATION
+// ==========================================
+
 model Application {
   id              String            @id @default(cuid())
   jobId           String
@@ -141,14 +178,28 @@ model Application {
   appliedAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
-  job           Job           @relation(fields: [jobId], references: [id], onDelete: Restrict)
-  seekerProfile SeekerProfile @relation(fields: [seekerProfileId], references: [id], onDelete: Restrict)
+  job Job @relation(
+    fields: [jobId],
+    references: [id],
+    onDelete: Restrict
+  )
 
+  seekerProfile SeekerProfile @relation(
+    fields: [seekerProfileId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  // A seeker can apply to a particular job only once.
   @@unique([jobId, seekerProfileId])
   @@index([seekerProfileId, appliedAt])
   @@index([jobId, status])
   @@map("applications")
 }
+
+// ==========================================
+// SAVED JOBS
+// ==========================================
 
 model SavedJob {
   id              String   @id @default(cuid())
@@ -156,13 +207,27 @@ model SavedJob {
   jobId           String
   createdAt       DateTime @default(now())
 
-  seekerProfile SeekerProfile @relation(fields: [seekerProfileId], references: [id], onDelete: Cascade)
-  job           Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  seekerProfile SeekerProfile @relation(
+    fields: [seekerProfileId],
+    references: [id],
+    onDelete: Cascade
+  )
 
+  job Job @relation(
+    fields: [jobId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  // Prevents duplicate saved jobs.
   @@unique([seekerProfileId, jobId])
   @@index([jobId])
   @@map("saved_jobs")
 }
+
+// ==========================================
+// AUDIT LOG
+// ==========================================
 
 model AuditLog {
   id          String   @id @default(cuid())
