@@ -139,7 +139,6 @@ model Job {
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
 
-  // Enforces that this employer belongs to this same company.
   employer EmployerProfile @relation(
     fields: [employerProfileId, companyId],
     references: [id, companyId],
