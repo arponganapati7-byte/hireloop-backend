@@ -7,3 +7,176 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum EmploymentType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+  TEMPORARY
+}
+
+enum WorkplaceType {
+  ONSITE
+  REMOTE
+  HYBRID
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+  CLOSED
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  REVIEWING
+  SHORTLISTED
+  REJECTED
+  ACCEPTED
+  WITHDRAWN
+}
+
+model SeekerProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique @db.Text
+  firstName   String   @db.VarChar(100)
+  lastName    String?  @db.VarChar(100)
+  headline    String?  @db.VarChar(180)
+  bio         String?  @db.Text
+  location    String?  @db.VarChar(180)
+  phone       String?  @db.VarChar(30)
+  skills      String[] @default([])
+  education   Json?
+  experience  Json?
+  resumeKey   String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  applications Application[]
+  savedJobs    SavedJob[]
+
+  @@index([location])
+  @@map("seeker_profiles")
+}
+
+model Company {
+  id               String   @id @default(cuid())
+  createdByUserId  String   @db.Text
+  name             String   @db.VarChar(180)
+  slug             String   @unique @db.VarChar(200)
+  description      String?  @db.Text
+  website          String?  @db.VarChar(255)
+  industry         String?  @db.VarChar(120)
+  location         String?  @db.VarChar(180)
+  logoKey          String?  @db.Text
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  employers EmployerProfile[]
+  jobs      Job[]
+
+  @@index([createdByUserId])
+  @@index([name])
+  @@map("companies")
+}
+
+model EmployerProfile {
+  id        String   @id @default(cuid())
+  userId    String   @unique @db.Text
+  companyId String?
+  jobTitle  String?  @db.VarChar(120)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  company Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  jobs    Job[]
+
+  @@index([companyId])
+  @@map("employer_profiles")
+}
+
+model Job {
+  id                String        @id @default(cuid())
+  employerProfileId String
+  companyId         String
+  title             String        @db.VarChar(180)
+  slug              String        @unique @db.VarChar(220)
+  description       String        @db.Text
+  requirements      String?       @db.Text
+  location          String?       @db.VarChar(180)
+  employmentType    EmploymentType
+  workplaceType     WorkplaceType
+  salaryMin         Decimal?      @db.Decimal(12, 2)
+  salaryMax         Decimal?      @db.Decimal(12, 2)
+  salaryCurrency    String?       @db.VarChar(3)
+  status            JobStatus     @default(DRAFT)
+  expiresAt         DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  employer     EmployerProfile @relation(fields: [employerProfileId], references: [id], onDelete: Restrict)
+  company      Company         @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  applications Application[]
+  savedBy      SavedJob[]
+
+  @@index([status, createdAt])
+  @@index([companyId])
+  @@index([employerProfileId])
+  @@index([employmentType])
+  @@index([workplaceType])
+  @@index([location])
+  @@map("jobs")
+}
+
+model Application {
+  id               String            @id @default(cuid())
+  jobId            String
+  seekerProfileId  String
+  resumeKey        String?           @db.Text
+  coverLetter      String?           @db.Text
+  status           ApplicationStatus @default(SUBMITTED)
+  appliedAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  job           Job           @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  seekerProfile SeekerProfile @relation(fields: [seekerProfileId], references: [id], onDelete: Restrict)
+
+  @@unique([jobId, seekerProfileId])
+  @@index([seekerProfileId, appliedAt])
+  @@index([jobId, status])
+  @@map("applications")
+}
+
+model SavedJob {
+  id              String   @id @default(cuid())
+  seekerProfileId String
+  jobId           String
+  createdAt       DateTime @default(now())
+
+  seekerProfile SeekerProfile @relation(fields: [seekerProfileId], references: [id], onDelete: Cascade)
+  job           Job           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([seekerProfileId, jobId])
+  @@index([jobId])
+  @@map("saved_jobs")
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String   @db.Text
+  action      String   @db.VarChar(120)
+  entityType  String   @db.VarChar(100)
+  entityId    String?  @db.Text
+  metadata    Json?
+  ipAddress   String?  @db.VarChar(45)
+  userAgent   String?  @db.Text
+  createdAt   DateTime @default(now())
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
