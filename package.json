@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write src/**/*.ts package.json tsconfig.json eslint.config.js .prettierrc.json",
-    "format:check": "prettier --check src/**/*.ts package.json tsconfig.json eslint.config.js .prettierrc.json"
+    "format:check": "prettier --check src/**/*.ts package.json tsconfig.json eslint.config.js .prettierrc.json",
+    "db:check": "tsx src/scripts/check-database.ts"
   },
   "repository": {
     "type": "git",
