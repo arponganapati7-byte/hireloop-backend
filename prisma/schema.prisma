@@ -217,7 +217,6 @@ model SavedJob {
     onDelete: Cascade
   )
 
-  // Prevents duplicate saved jobs.
   @@unique([seekerProfileId, jobId])
   @@index([jobId])
   @@map("saved_jobs")
