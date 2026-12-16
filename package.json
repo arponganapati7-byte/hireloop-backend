@@ -1,4 +1,7 @@
 {
+  "overrides": {
+  "effect": "3.22.1"
+ },
   "name": "hireloop-backend",
   "version": "1.0.0",
   "description": "",
