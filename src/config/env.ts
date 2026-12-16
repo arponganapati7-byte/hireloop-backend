@@ -14,6 +14,10 @@ const envSchema = z.object({
   DATABASE_URL: z.string().url(),
 
   DIRECT_URL: z.string().url(),
+
+  NEON_AUTH_BASE_URL: z.string().url(),
+
+  NEON_AUTH_JWKS_URL: z.string().url(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
