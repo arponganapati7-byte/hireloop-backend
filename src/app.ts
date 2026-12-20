@@ -183,9 +183,16 @@ app.post(
     try {
       const result = await prisma.$transaction(async (tx) => {
         // Serialize onboarding attempts for this authenticated user.
+        // Return an integer instead of PostgreSQL's unsupported void type.
         await tx.$queryRaw`
-          SELECT pg_advisory_xact_lock(hashtextextended(${userId}, 0))
+          SELECT 1::integer AS lock_acquired
+          FROM (
+            SELECT pg_advisory_xact_lock(
+              hashtextextended(${userId}, 0)
+            )
+          ) AS advisory_lock
         `;
+        
 
         // Check whether either role profile already exists.
         const [existingSeeker, existingEmployer] = await Promise.all([
